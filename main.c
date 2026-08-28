@@ -21,11 +21,6 @@ int main(int argc, char* argv[])
 
 	Request request = parseUrl(url, strLength);
 
-	printf("%s\n", request.protocol);
-	printf("%s\n", request.dns);
-	printf("%d\n", request.port);
-	printf("%s\n", request.path);
-
 	//Obtaining IP address from dns
 }
 
@@ -42,34 +37,24 @@ Request parseUrl(char* url, size_t size){
 	while(currentToken != NULL){
 		switch(index){
 			case 0:
-				printf("%s\n", currentToken);
 				protocol = (char *) malloc(sizeof(char) * strlen(currentToken));
 				protocol = currentToken;
-				currentToken = strtok(NULL, delimiters);
-				index++;
 				break;
 			case 1:
-				printf("%s\n", currentToken);
 				dns = (char *) malloc(sizeof(char) * strlen(currentToken));
 				dns = currentToken;
-				currentToken = strtok(NULL, delimiters);
-				index++;
 				break;
 			case 2:
-				printf("%s\n", currentToken);
 				port = atoi(currentToken);
-				currentToken = strtok(NULL, delimiters);
-				index++;
 				break;
 			case 3:
-				printf("%s\n", currentToken);
 				path = (char *) malloc(sizeof(char) * strlen(currentToken));
 				path = currentToken;
-				currentToken = strtok(NULL, delimiters);
-				index++;
 				break;
 		}
-		break;
+
+		currentToken = strtok(NULL, delimiters);
+		index++;
 	}
 
 	return (Request) {
