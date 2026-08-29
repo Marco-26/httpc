@@ -5,17 +5,18 @@
 #include <arpa/inet.h>
 #include <sys/socket.h>
 
-const static char* delimiters = ":/";
+const char* delimiters = ":/";
 
 typedef struct{
 	char* protocol;
 	char* host;
 	int port;
 	char* path;
+	char ip[INET_ADDRSTRLEN];
 } Request;
 
 Request parseUrl(char* url, size_t urlSize);
-void resolveHost(char*, char*);
+void resolveHost(char*, char[INET_ADDRSTRLEN]);
 int createTCPConnection(char*, int);
 
 int main(int argc, char* argv[])
@@ -30,13 +31,12 @@ int main(int argc, char* argv[])
 	Request request = parseUrl(url, strLength);
 
 	//Obtaining IP address from dns
-	char IP[INET_ADDRSTRLEN];
-	resolveHost(request.host, IP);
+	resolveHost(request.host, request.ip);
 
-	printf("IP resolved: %s\n", IP);
+	printf("IP resolved: %s\n", request.ip);
 
 	// Connect over TCP to host
-	int sockfd = createTCPConnection(IP, request.port);
+	int sockfd = createTCPConnection(request.ip, request.port);
 }
 
 Request parseUrl(char* url, size_t size){
@@ -80,7 +80,7 @@ Request parseUrl(char* url, size_t size){
 	};
 }
 
-void resolveHost(char* host, char* ip){
+void resolveHost(char* host, char ip[INET_ADDRSTRLEN]){
 	printf("Resolving host: %s\n", host);
 	struct addrinfo *res;
 	struct addrinfo hints;
