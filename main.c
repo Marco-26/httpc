@@ -6,6 +6,7 @@
 #include <sys/socket.h>
 
 const char* delimiters = ":/";
+const char* HTTP_VERSION = "HTTP/1.1";
 
 typedef struct{
 	char* protocol;
@@ -15,9 +16,24 @@ typedef struct{
 	char ip[INET_ADDRSTRLEN];
 } Request;
 
+enum HttpMethod {
+	GET,
+	POST,
+	PUT,
+	DELETE
+};
+
+const char* HttpMethodStrings[] = {
+	"GET",
+	"POST",
+	"PUT",
+	"DELETE"
+};
+
 Request parseUrl(char* url, size_t urlSize);
 void resolveHost(char*, char[INET_ADDRSTRLEN]);
 int createTCPConnection(char*, int);
+void createRequest(enum HttpMethod method, char* path, char ip[INET_ADDRSTRLEN], int port, char requestString[4096]);
 
 int main(int argc, char* argv[])
 {
@@ -37,6 +53,12 @@ int main(int argc, char* argv[])
 
 	// Connect over TCP to host
 	int sockfd = createTCPConnection(request.ip, request.port);
+
+	// Make get request
+	char requestStr[4096];
+	createRequest(GET, request.path, request.ip, request.port, requestStr);
+
+	printf("Request string:\n%s\n", requestStr);
 }
 
 Request parseUrl(char* url, size_t size){
@@ -131,4 +153,13 @@ int createTCPConnection(char* host, int port){
 
 	printf("Successfully connected via socket to host: %s\n", host);
 	return sockfd;
+}
+
+//Example HTTP/1.1 request
+//GET /hello HTTP/1.1\r\n
+//Host: localhost:8080\r\n
+//Connection: close\r\n
+//\r\n
+void createRequest(enum HttpMethod method, char* path, char ip[INET_ADDRSTRLEN], int port, char requestString[4096]){
+	snprintf(requestString, 4096, "%s /%s %s\r\nHost: %s:%d\r\nConnection: close\r\n\r\n", HttpMethodStrings[method], path, HTTP_VERSION, ip, port);
 }
