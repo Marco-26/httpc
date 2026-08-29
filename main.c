@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <netdb.h>
 #include <arpa/inet.h>
+#include <sys/socket.h>
 
 const static char* delimiters = ":/";
 
@@ -15,11 +16,13 @@ typedef struct{
 
 Request parseUrl(char* url, size_t urlSize);
 void resolveHost(char*, char*);
+int createTCPConnection(char*, int);
 
 int main(int argc, char* argv[])
 {
 	if(argc == 1)
 		return 1;
+
 	// PARSING THE REQUEST
 	char* url = argv[1];
 	size_t strLength = strlen(url);
@@ -30,7 +33,10 @@ int main(int argc, char* argv[])
 	char IP[INET_ADDRSTRLEN];
 	resolveHost(request.host, IP);
 
-	printf("IP resolved: %s", IP);
+	printf("IP resolved: %s\n", IP);
+
+	// Connect over TCP to host
+	int sockfd = createTCPConnection(IP, request.port);
 }
 
 Request parseUrl(char* url, size_t size){
@@ -88,17 +94,41 @@ void resolveHost(char* host, char* ip){
 
 	if(s != 0){
 		fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(s));
-		return;
+		exit(EXIT_FAILURE);
 	}
 
 	struct sockaddr_in *ipv4 = (struct sockaddr_in *)res->ai_addr;
 
 	const char *r = inet_ntop(AF_INET, &ipv4->sin_addr, ip, INET_ADDRSTRLEN);
 
-	if(r != NULL){
-		return;
+	if(r == NULL){
+		perror("inet_ntop");
+		exit(EXIT_FAILURE);
 	}
 
-	perror("inet_ntop");
 	freeaddrinfo(res);
+}
+
+int createTCPConnection(char* host, int port){
+	int sockfd = socket(AF_INET, SOCK_STREAM, 0);
+	struct sockaddr_in servaddr = {0};
+	
+	if(sockfd == -1){
+		perror("socket");
+		exit(EXIT_FAILURE);
+	}
+
+	printf("Socket created successfully with host: %s\n", host);
+	
+	servaddr.sin_family = AF_INET;
+	servaddr.sin_addr.s_addr = inet_addr(host);
+	servaddr.sin_port = htons(port);
+
+	if(connect(sockfd, (const struct sockaddr *)&servaddr, sizeof(servaddr)) == -1){
+		perror("connect");
+		exit(EXIT_FAILURE);
+	}
+
+	printf("Successfully connected via socket to host: %s\n", host);
+	return sockfd;
 }
