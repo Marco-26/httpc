@@ -55,10 +55,23 @@ int main(int argc, char* argv[])
 	int sockfd = createTCPConnection(request.ip, request.port);
 
 	// Make get request
-	char requestStr[4096];
+	char requestStr[4096] = {0};
 	createRequest(GET, request.path, request.ip, request.port, requestStr);
 
-	printf("Request string:\n%s\n", requestStr);
+	// send request
+	if(send(sockfd, requestStr, sizeof(requestStr), 0) == -1){
+		perror("send");
+		exit(EXIT_FAILURE);
+	}
+
+	printf("Successfully sent the following request:\n%s\n", requestStr);
+	printf("\n");
+	
+	char responseBuffer[4096] = {0};
+
+	while(recv(sockfd, responseBuffer,4096, 0)){
+		printf("Response from server:\n%s\n", responseBuffer);
+	}
 }
 
 Request parseUrl(char* url, size_t size){
@@ -133,6 +146,7 @@ void resolveHost(char* host, char ip[INET_ADDRSTRLEN]){
 
 int createTCPConnection(char* host, int port){
 	int sockfd = socket(AF_INET, SOCK_STREAM, 0);
+	
 	struct sockaddr_in servaddr = {0};
 	
 	if(sockfd == -1){
