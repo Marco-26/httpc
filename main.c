@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "http/http.h"
 #include "dns/dns.h"
@@ -9,8 +10,10 @@
 
 int main(int argc, char* argv[])
 {
-	if(argc == 1)
+	if(argc == 1){
+		printf("Please provide an URL");
 		return 1;
+	}
 
 	// PARSING THE REQUEST
 	char* url = argv[1];
@@ -37,7 +40,7 @@ int main(int argc, char* argv[])
 
 	printf("Successfully sent the following request:\n%s\n", requestStr);
 	printf("\n");
-	
+
 	char responseBuffer[4096] = {0};
 
 	while(recv(sockfd, responseBuffer,4096, 0)){
