@@ -6,13 +6,18 @@
 #include "dns/dns.h"
 #include "url/url.h"
 #include "conn/conn.h"
-
+#include "utils.h"
 
 int main(int argc, char* argv[])
 {
 	if(argc == 1){
 		printf("Please provide an URL");
 		return 1;
+	}
+
+	const enum HttpMethod httpMethod = getHttpMethodFromArgs(argc, argv);
+	if(httpMethod == UNKNOWN){
+		exit(EXIT_FAILURE);
 	}
 
 	// PARSING THE REQUEST
