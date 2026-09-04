@@ -22,7 +22,7 @@ int main(int argc, char* argv[])
 	}
 
 	// PARSING THE REQUEST
-	char* url = argv[1];
+	char* url = httpMethod ? argv[3] : argv[1];
 
 	Request request = parseUrl(url);
 
@@ -34,9 +34,9 @@ int main(int argc, char* argv[])
 	// Connect over TCP to host
 	int sockfd = createTCPConnection(request.ip, request.port);
 
-	// Make get request
+	// Make the request
 	char requestStr[4096] = {0};
-	createHttpRequest(GET, request.path, request.ip, request.port, requestStr);
+	createHttpRequest(httpMethod, request.path, request.ip, request.port, requestStr);
 
 	// send request
 	if(send(sockfd, requestStr, sizeof(requestStr), 0) == -1){
