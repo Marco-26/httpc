@@ -1,0 +1,13 @@
+# Build output
+httpc
+curl
+
+# Object and dependency files
+*.o
+*.d
+
+# Debug symbols (macOS)
+*.dSYM/
+
+# macOS
+.DS_Store
