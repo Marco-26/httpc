@@ -15,7 +15,8 @@ enum HttpMethod {
 	GET,
 	POST,
 	PUT,
-	DELETE
+	DELETE,
+	UNKNOWN
 };
 
 extern const char* HttpMethodStrings[];
