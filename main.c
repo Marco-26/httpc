@@ -11,12 +11,13 @@
 int main(int argc, char* argv[])
 {
 	if(argc == 1){
-		printf("Please provide an URL");
+		printf("Please provide an URL\n");
 		return 1;
 	}
 
 	const enum HttpMethod httpMethod = getHttpMethodFromArgs(argc, argv);
 	if(httpMethod == UNKNOWN){
+		printf("Incorrect usage of -X. Unknown http method\n");
 		exit(EXIT_FAILURE);
 	}
 
