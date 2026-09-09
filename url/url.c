@@ -10,10 +10,10 @@ Request parseUrl(char* url){
 
 	int index = 0;
 
-	char *protocol;
-	char *host;
-	int port;
-	char *path;
+	char *protocol = NULL;
+	char *host = NULL;
+	int port = 0;
+	char *path = NULL;
 
 	while(currentToken != NULL){
 		switch(index){
@@ -55,6 +55,11 @@ Request parseUrl(char* url){
 		currentToken = strtok(NULL, delimiters);
 		index++;
 	}
+
+	if(path == NULL){
+		path = "";
+	}
+
 
 	return (Request) {
 		.protocol = protocol,
