@@ -17,7 +17,7 @@ int createTCPConnection(char* host, int port){
 	
 	servaddr.sin_family = AF_INET;
 	servaddr.sin_addr.s_addr = inet_addr(host);
-	servaddr.sin_port = htons(port);
+	servaddr.sin_port = htons (port);
 
 	if(connect(sockfd, (const struct sockaddr *)&servaddr, sizeof(servaddr)) == -1){
 		perror("connect");

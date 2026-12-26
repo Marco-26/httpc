@@ -18,11 +18,9 @@ Request parseUrl(char* url){
 	while(currentToken != NULL){
 		switch(index){
 			case 0:
-				protocol = (char *) malloc(sizeof(char) * strlen(currentToken));
 				protocol = currentToken;
 				break;
 			case 1:
-				host = (char *) malloc(sizeof(char) * strlen(currentToken));
 				host = currentToken;
 				break;
 			case 2:
@@ -42,12 +40,10 @@ Request parseUrl(char* url){
 					}
 
 					// in case the third is the actual path and not port
-					path = (char *) malloc(sizeof(char) * strlen(currentToken));
 					path = currentToken;
 				}
 				break;
 			case 3:
-				path = (char *) malloc(sizeof(char) * strlen(currentToken));
 				path = currentToken;
 				break;
 		}

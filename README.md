@@ -2,13 +2,16 @@
 
 A minimal HTTP/1.1 client written from scratch in C, with no HTTP library.
 
+> I'm a web developer learning systems programming. This is a learning project,
+> not production code. Feedback is welcome.
+
 I write web software, and I realised I could not explain what actually happens
 when I call `fetch()`. So I wrote the layer underneath it: URL parsing, DNS
 resolution, a raw TCP socket, and an HTTP request typed out by hand as bytes on
 the wire.
 
-The main thing I took away is that HTTP is not a technology so much as a text
-format. There is no magic layer. It is this, on a socket:
+The main thing I took away is that HTTP/1.1 is not a technology so much as a
+text format. There is no magic layer. It is this, on a socket:
 
 ```
 GET /hello HTTP/1.1\r\n
@@ -33,14 +36,42 @@ cc -Wall -Wextra -std=c11 -o httpc \
 ## Usage
 
 ```sh
-./httpc http://example.com/index.html
-./httpc -X POST http://127.0.0.1:8080/api
+./httpc http://httpbin.org/get
+./httpc -X POST http://httpbin.org/post
 ```
 
 `-X` sets the HTTP method (`GET`, `POST`, `PUT`, `DELETE`). Defaults to `GET`.
+It can go before or after the URL.
+
 If no port is given it defaults to 80 for `http`, but a path is currently
 required — `http://example.com` on its own is not handled yet, only
 `http://example.com/index.html`.
+
+The output shows each step, then the raw reply (shortened here):
+
+```
+Resolving host: httpbin.org
+IP resolved: 54.172.45.38
+Socket created successfully with host: 54.172.45.38
+Successfully connected via socket to host: 54.172.45.38
+Successfully sent the following request:
+GET /get HTTP/1.1
+Host: httpbin.org:80
+Connection: close
+
+HTTP/1.1 200 OK
+content-length: 152
+content-type: application/json
+connection: close
+
+{
+  "args": {},
+  "headers": {
+    "Host": "httpbin.org:80"
+  },
+  ...
+}
+```
 
 ## How it works
 
@@ -55,14 +86,28 @@ Six steps, one per module:
 | 5. Send | `main.c` | `send()` the bytes |
 | 6. Read the reply | `main.c` | `recv()` in a loop until the server closes |
 
-Every layer above this — HTTP libraries, `fetch()`, your browser's network tab —
-is built on those same six steps.
+HTTP libraries, `fetch()` and your browser build on the same ideas. Newer versions
+change the details: HTTP/2 is binary, and HTTP/3 runs over QUIC instead of TCP.
+
+## Bugs I hit along the way
+
+- **Sending the whole buffer.** I passed `sizeof(buffer)` to `send()` instead of the
+  length of the request, so every request went out as 4096 bytes.
+- **Treating the reply as a string.** `recv()` returns raw bytes with no `\0` at the
+  end, so `printf("%s")` read past the buffer on large replies. The fix is to write
+  exactly the number of bytes `recv()` returned.
+- **Putting the IP in the `Host` header.** TCP connects to an IP, but `Host` needs the
+  name from the URL, because one IP can serve many sites. Cloudflare answered with
+  a 403.
+
+`make sanitize` builds with AddressSanitizer, which catches the second one.
 
 ## Current limitations
 
 This is a learning project and the scope is deliberately narrow:
 
-- **No TLS.** `https://` URLs are not supported. This is the next thing I'm building.
+- **No TLS.** `https://` URLs are not supported, and not rejected yet either: the
+  request is sent unencrypted to port 443. This is the next thing I'm building.
 - **Single-segment paths only.** `/api/v1/users` is not parsed correctly yet.
 - **No response parsing.** The reply is printed raw; status codes, headers,
   `Content-Length` and chunked transfer encoding are not interpreted.
@@ -75,7 +120,7 @@ This is a learning project and the scope is deliberately narrow:
 ## Roadmap
 
 - [ ] Harden the URL parser and handle multi-segment paths and query strings
-- [ ] Proper argument parsing instead of positional `argv` access
+- [x] Proper argument parsing instead of positional `argv` access
 - [ ] Parse the response: status line, headers, `Content-Length`, chunked encoding
 - [ ] Abstract the connection layer so the transport can be swapped
 - [ ] TLS via OpenSSL, with SNI and real certificate verification

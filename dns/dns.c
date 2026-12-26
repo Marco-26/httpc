@@ -8,7 +8,7 @@
 void resolveHost(char* host, char ip[INET_ADDRSTRLEN]){
 	printf("Resolving host: %s\n", host);
 	struct addrinfo *res;
-	struct addrinfo hints;
+	struct addrinfo hints = {0};
 
 	hints.ai_family = AF_INET;
 	hints.ai_socktype = 0;

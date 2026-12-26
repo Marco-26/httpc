@@ -16,6 +16,6 @@ const char* HttpMethodStrings[] = {
 //Host: localhost:8080\r\n
 //Connection: close\r\n
 //\r\n
-void createHttpRequest(enum HttpMethod method, char* path, char ip[INET_ADDRSTRLEN], int port, char requestString[4096]){
-	snprintf(requestString, 4096, "%s /%s %s\r\nHost: %s:%d\r\nConnection: close\r\n\r\n", HttpMethodStrings[method], path, HTTP_VERSION, ip, port);
+void createHttpRequest(enum HttpMethod method, char* path, char* host, int port, char requestString[4096]){
+	snprintf(requestString, 4096, "%s /%s %s\r\nHost: %s:%d\r\nConnection: close\r\n\r\n", HttpMethodStrings[method], path, HTTP_VERSION, host, port);
 }

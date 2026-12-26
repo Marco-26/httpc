@@ -21,6 +21,6 @@ enum HttpMethod {
 
 extern const char* HttpMethodStrings[];
 
-void createHttpRequest(enum HttpMethod method, char* path, char ip[INET_ADDRSTRLEN], int port, char requestString[4096]);
+void createHttpRequest(enum HttpMethod method, char* path, char* host, int port, char requestString[4096]);
 
 #endif
